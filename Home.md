@@ -5,7 +5,7 @@
 
 * VERSION
 
-    * [GET HARDSPLOIT API VERSION](#get-hardsploit-api-verison)
+    * [GET HARDSPLOIT API VERSION](#get-hardsploit-api-version)
     * [GET HARDWARE & SOFTWARE VERSION OF THE BOARD](#get-hardware-software-version-of-the-board)
 
 * FIRMWARE
@@ -20,7 +20,7 @@
 
 
 * SPI MODULE
-    * [SPI INTERACT](#signal-helping-wiring)
+    * [SPI INTERACT](#spi-interact)
     * [SPI generic dump](#spi-generic-dump)
 
 
@@ -153,11 +153,11 @@ When checkFirmware is true
 ## SIGNAL HELPING WIRING
 #### AVAILABLE HELPING
 
-  |       Module           |  Signals available                          |
-  | :---------------------:| :-----------------------------------------: |
-  | No mux parallele       |    A0-A31  D0-D15 RST CE OE WE CLK WP ADV   |
-  | SPI                    |    CS SPI_CLK MOSI MISO                     |
-  | I2C                    |    I2C_CLK SDA MOSI MISO                    |
+|       Module           |  Signals available                          |
+| :---------------------:| :-----------------------------------------: |
+| No mux parallele       |    A0-A31  D0-D15 RST CE OE WE CLK WP ADV   |
+| SPI                    |    CS SPI_CLK MOSI MISO                     |
+| I2C                    |    I2C_CLK SDA MOSI MISO                    |
 
 
 #### USAGE
