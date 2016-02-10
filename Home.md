@@ -20,15 +20,15 @@
 
 * SPI MODULE
     * [SPI INTERACT](#spi-interact)
-    * [SPI GENERIC DUMP](#spi-generic-dump)
-    * [SPI GENERIC IMPORT](#spi-generic-import)
+    * [SPI generic dump](#spi-generic-dump)
+    * [SPI generic import](#spi-generic-import)
 
 
 * I2C MODULE
     * [I2C SCAN](#i2c-scan)
     * [I2C INTERACT](#i2c-interact)
-    * [I2C GENERIC DUMP](#i2c-generic-dump)
-    * [I2C GENERIC IMPORT](#i2c-generic-import)
+    * [I2C generic dump](#i2c-generic-dump)
+    * [I2C generic import](#i2c-generic-import)
 
 
 * TEST MODULE
