@@ -18,16 +18,17 @@
 * PARALLEL MEMORY
     * [Read parallel memory without multiplexing](#read-parallel-memory-without-multiplexing)
 
-
 * SPI MODULE
     * [SPI INTERACT](#spi-interact)
     * [SPI generic dump](#spi-generic-dump)
+    * [SPI generic import](#spi-generic-import)
 
 
 * I2C MODULE
     * [I2C SCAN](#i2c-scan)
     * [I2C INTERACT](#i2c-interact)
     * [I2C generic dump](#i2c-generic-dump)
+    * [I2C generic import](#i2c-generic-import)
 
 
 * TEST MODULE
@@ -311,7 +312,6 @@ HardAPI.i2c_Interact(speed: HardsploitAPI::I2C::KHZ_100,payload: payload)
 
 ```
 
-
 Type of command for I2C
 
     SizePayloadMinus3H SizePayloadMinus3L I2Caddress(read or write) dataN
@@ -346,7 +346,7 @@ Answer Write with NACK
 
 
 
-## I2C generic dump
+## I2C GENERIC DUMP
 
 ```ruby
 HardAPI.i2c_Generic_Dump (speed: HardsploitAPI::I2C::KHZ_100,i2cBaseAddress: 0xA0,startAddress: 0,stopAddress: 1000,sizeMax:8192 )
@@ -366,13 +366,31 @@ Receive data in callback data for each packet and can be stored in database, fil
 | sizeMax          | integer  | 2^32  about 4giga                        |
 
 
+
+## I2C GENERIC IMPORT
+
+```ruby
+#I2C EEPROM example
+HardAPI.i2c_Generic_Import(speed:HardsploitAPI::I2C::KHZ_100,i2cBaseAddress:0xA0,startAddress:0x00,pageSize:32,memorySize:64000,dataFile:"EEPROM.bin",writePageLatency:0.003)
+```
+| Parametter       |   Type   |           Range                          |
+| :---------------:| :------: | :--------------------------------------: |
+| speed            | integer  | 0 to 2 (100khz 400Khz 1Mhz)              |
+| i2cBaseAddress   |   byte   | 0 to 255 (write address = base address)  |
+| startAddress     | integer  | 0 to sizeMax-1                           |
+| pageSize         | integer  | 0 to sizeMax-1                           |
+| memorySize       | integer  | 2^32  about 4giga                        |
+| dataFile         | string   | Path of file                             |
+| writePageLatency | integer  | in second,  2ms = 0.002                  |
+
+
 ## READ MEMORY WITHOUT MULTIPLEXING
 #### read_Memory_WithoutMultiplexing
 
 | Parametter                |   Type   |           Range                          |
 | :------------------------:| :------: | :--------------------------------------: |
 | start_address             | integer  | 2^32 about 4Giga                         |
-| stop_address              | integer  | less than start address  |
+| stop_address              | integer  | less than start address                  |
 | bits8_or_bits16_DataSize  | integer  | true = 8 bits , false = 16 bits          |
 | latency                   | integer  | 7  to  1695                              |
 
@@ -433,7 +451,7 @@ puts "DUMP #{((2*dump_size/time)).round(2)}Bytes/s   #{(2*dump_size)}Bytes in  #
 
 Return
 
-    Same lenght array with answer of the slave
+    Same length array with answer of the slave
 
 Max size for array
 
@@ -493,6 +511,51 @@ It is not possible to communicate at more than 37.50 Mhz because we have a sort 
 #### USAGE
 ```ruby
 HardAPI.spi_Generic_Dump(mode: 0,speed: 3,readSpiCommand: 0x03,startAddress:0,stopAddress: 7999,: sizeMax: 8000
+```
+
+## SPI GENERIC IMPORT
+
+
+| Parametter   |   Type   |           Range                          |
+| :-----------:| :------: | :--------------------------------------: |
+| mode         | integer  | SPI mode 0,1,2,3                         |
+| speed        |   byte   |Range 1-255  SPI clock =  150Mhz / (2*speed) tested from 3 to 255 (25Mhz to about 0.3Khz)  |
+| startAddress      | integer  | Start address (included) less than sizeMax -1             |             | pageSize      | integer  | Max 4000             |  
+| dataFile      | string   | Path of file             |
+| memorySize      | integer  | Max 2^32 about 4Giga  in BYTE  8000 bytes = 8000*8 = 64000 bits = 64Kb memory in datasheet for example 25LC640                  |
+| writeSpiCommand      | integer  | The write command (see datasheet but most of the time 0x03) |  
+| writePageLatency      | integer  | Time to wait after write cycle (see datasheet) |               | enableWriteSpiCommand  | integer  | The enable write latch command (see datasheet but most of the time 0x06) |   
+| clearSpiCommand    | integer  | The bulk erase command only for flash (see datasheet) |   
+| clearChipTime      | integer  | Time to wait after bulk erase (see datasheet) |   
+| isFLASH            | integer  | True if a flash memory (bulk erase in this case) |   
+
+
+#### SIGNAL
+
+  Port A :
+  CS -> A0
+  SPI_CLK -> A1
+  MOSI -> A2
+  MISO -> A3
+
+#### USAGE
+```ruby
+#SPI FLASH 25P40 4Mb (2048 x 256 x 8 )
+#75 MHz max,  speed =  150Mhz / (2*frequency) = 150/(2*3) = 25Mhz
+#256 byte page (2048 pages)
+#Page program in 0.8ms
+#Bulk erase: 4Mb in 4.5 s (TYP)
+HardAPI.spi_Generic_Import(mode:0,speed:3,startAddress:0,pageSize:256,memorySize:524288,dataFile:"Flash.bin",writeSpiCommand:0x02,writePageLatency:0.008,enableWriteSpiCommand:0x06,clearSpiCommand:0xFF,clearChipTime:5,isFLASH:TRUE)
+```
+
+```ruby
+#SPI EEPROM 25LC080  8Kb (1024 x 8)
+#2Mhz max,  speed =  150Mhz / (2*frequency) = 150/(2*2) = 37,5 = 38, check to be sure : 150/(2*38) = 1,97 Mhz perfect less than 2Mhz !
+#1024 x 8-bit organization
+#16 byte page (64 pages)
+#Page programm : 5 ms max.
+#clearSpiCommand not used in case of EEPROM
+HardAPI.spi_Generic_Import(mode:0,speed:6,startAddress:0,pageSize:16,memorySize:1024,dataFile:"EEPROM.bin",writeSpiCommand:0x02,writePageLatency:0.005,enableWriteSpiCommand:0x06,clearSpiCommand:0xC7,clearChipTime:1,isFLASH:FALSE)
 ```
 
 ## TEST INTERACT WRITE
